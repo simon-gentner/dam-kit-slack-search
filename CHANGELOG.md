@@ -3,6 +3,11 @@
 All notable changes to this kit. The version in `VERSION` is the one installed on an agent.
 `dam kit changes <agent>` shows what an update brings; `dam kit update <agent>` takes it.
 
+## 0.4.2 (2026-12-03)
+
+- Fix: commands for the owner could name the kit id as the agent (e.g. `--agent slack-search`), which may be another agent of the owner's. Onboarding and kit updates now take the agent's name from `$PLATFORM_AGENT_NAME`.
+- **On update:** nothing to do by hand.
+
 ## 0.4.1 (2026-12-03)
 
 - Fix: creating the agent from the kit's link hung on a network approval for `github.com`. The agent clones its own repository through its gateway, and the egress preset `none` blocked that. The preset is now `trusted`, as in the other catalog kits; it includes GitHub.
