@@ -44,8 +44,9 @@ channels:
       A private channel with only you and the DAM bot. Ambient mode off. Never bind a
       shared channel.
 
-# Slack goes through the credential gateway; the agent needs no other network access.
-egressPreset: none
+# Slack goes through the credential gateway. `trusted` lets the agent clone this kit's
+# repository from GitHub at creation and for kit updates, as the other catalog kits do.
+egressPreset: trusted
 
 # The platform blocks Slack writes (tool access per connection, ONBOARDING.md → Write block).
 harnesses: [claude-code]

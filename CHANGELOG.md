@@ -3,6 +3,11 @@
 All notable changes to this kit. The version in `VERSION` is the one installed on an agent.
 `dam kit changes <agent>` shows what an update brings; `dam kit update <agent>` takes it.
 
+## 0.4.1 (2026-12-03)
+
+- Fix: creating the agent from the kit's link hung on a network approval for `github.com`. The agent clones its own repository through its gateway, and the egress preset `none` blocked that. The preset is now `trusted`, as in the other catalog kits; it includes GitHub.
+- **On update:** ask the owner whether to switch this agent's network preset to `trusted` (`dam network apply-preset <agent> trusted`, or the agent's Network page). Without it, every kit update asks for `github.com` again.
+
 ## 0.4.0 (2026-12-03)
 
 - The Slack write block is now the platform's: since DAM 0.3.3 the owner sets per agent and connection which Slack tools are allowed, and the credential gateway refuses every write call, on every harness and for tools Slack adds later. Onboarding gives the command.
