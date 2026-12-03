@@ -53,7 +53,7 @@ In this session, call only the read tools this runbook names.
 
 ## 3. Owner (`owner`)
 
-Call `slack_read_user_profile` on the first server **without** `user_id`. That profile is the owner. Show the owner the name and ask whether it is them. If it does not match, someone else's Slack account is connected: stop.
+Call `slack_read_user_profile` on the first server **without** `user_id`. That profile is the owner. Tell the owner, as a statement and not as a question, whom the connection acts as: the name, email and workspace from that profile, e.g. *"Slack shows this connection as Simon Gentner (simon@example.com) in the workspace IBM Data and AI."* Add that they can say so if that is not them. Never ask about the account without naming it. If the owner says it is not them, someone else's Slack account is connected: stop. Otherwise the owner is confirmed when they continue.
 
 Ask for a fallback language. The agent always answers in the language of the question. The fallback applies only when a message has no clear language. Default: `auto`.
 
