@@ -40,16 +40,16 @@ List this agent's Slack servers: every MCP server whose tools start with `slack_
 
 1. Open **Settings → Connections** and expand the connection `<connection>`. It lists the agents that use it.
 2. Next to `<agent>`, click **Tool access**.
-3. Set the group of write tools to **Block**. Then open that group and set `slack_list_user_channels`, `slack_read_list` and `slack_read_list_comments` to **Allow**: they only read, but the platform lists them as write tools.
+3. Set the group of write tools to **Block**. Then click the group to expand it and set `slack_list_user_channels`, `slack_read_list` and `slack_read_list_comments` to **Allow**: they only read, but the platform lists them as write tools.
 4. Click **Save**. It takes effect at once, without a restart.
 
-Ask the owner to confirm it is done for every Slack connection, and do not continue before they have. Give the command line only if the owner asks for it:
+Ask the owner to confirm it is done for every Slack connection, and do not continue before they have. Then check it: call `slack_list_user_channels` with `limit: 1` on every Slack server. If the platform refuses it ("Refused by the platform's egress gateway"), the write group is blocked but the three exceptions are missing: tell the owner to expand the group, set the three tools to **Allow** and save, and check again. Never call a write tool to test the block. Tick `guard` only when the check passes on every server. Give the command line only if the owner asks for it:
 
 ```bash
 dam connection scope <connection> --agent <agent> --write block --tool slack_list_user_channels=allow --tool slack_read_list=allow --tool slack_read_list_comments=allow
 ```
 
-In this session, call only the read tools this runbook names.
+In this session, call only the read tools this runbook names. Before step 8 (test search), search Slack only as step 4 says: the owner has not picked the channels to exclude yet.
 
 ## 3. Owner (`owner`)
 
@@ -62,7 +62,7 @@ Ask for a fallback language. The agent always answers in the language of the que
 For **every** server from step 2:
 
 1. `slack_read_user_profile` without `user_id` on this server: it must show the same person (on Enterprise Grid the user ID can differ per workspace).
-2. One search with `slack_search_public_and_private`, e.g. `query: "a"`, `limit: 1`. Take the `permalink_base` from the hit's permalink (e.g. `https://example.enterprise.slack.com`).
+2. One search with `slack_search_public_and_private`, filter `from:<@USER_ID>` with the owner's user ID on this server, `limit: 1`. Take only the `permalink_base` from the hit's permalink (e.g. `https://example.enterprise.slack.com`); do not read, quote or summarize the hit.
 3. Suggest a workspace name and have the owner confirm it.
 
 A server with no hits or an error: show it to the owner and ask whether they want to log in again (`dam connection reauth <server>`).

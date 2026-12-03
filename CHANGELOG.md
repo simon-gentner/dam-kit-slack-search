@@ -3,6 +3,13 @@
 All notable changes to this kit. The version in `VERSION` is the one installed on an agent.
 `dam kit changes <agent>` shows what an update brings; `dam kit update <agent>` takes it.
 
+## 0.4.7 (2026-12-03)
+
+- Onboarding checks the write block itself: after the owner confirms, it calls `slack_list_user_channels` once per Slack server. A refusal means the write group is blocked but the three read exceptions are missing (the group has to be expanded in Tool access), and the agent says so before it goes on.
+- Onboarding no longer searches Slack content before the owner picks the channels to exclude. The workspace check reads only the permalink domain of one of the owner's own messages.
+- Searches leave out the agent's own channel in the query, not only afterwards in the filter, so its earlier answers do not crowd out real hits.
+- **On update:** nothing to do by hand.
+
 ## 0.4.6 (2026-12-03)
 
 - Onboarding names the connected Slack account (name, email, workspace) as a statement instead of asking "Is this your Slack account?" without saying which account.
