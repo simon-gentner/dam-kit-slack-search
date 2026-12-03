@@ -36,18 +36,20 @@ List this agent's Slack servers: every MCP server whose tools start with `slack_
 - **"I need to add one":** walk through **Add a workspace** (below). A new connection reaches the agent only after a restart, so stop onboarding here and tell the owner: *after the restart, come back to this chat and write "continue".* Then start again at step 2; every step is safe to repeat.
 - **"I'm not sure":** explain how to tell: in Slack, the workspace switcher shows every workspace they are in, and a message link of a channel shows its workspace in the domain (`https://<workspace>.slack.com/archives/…`). A channel that later cannot be found is the typical sign of a missing connection.
 
-**Write block.** The platform blocks Slack writes, not this agent: the owner sets it once per Slack connection in the web app, and the credential gateway then refuses every write call on every harness, including tools Slack adds later. Walk the owner through it in the web app, one Slack connection at a time, with the names filled in. They need no command line:
+**Write block.** The platform blocks Slack writes, not this agent: the credential gateway refuses every write call on every harness, including tools Slack adds later. A new Slack grant starts read-only, so the owner usually has nothing to set. Check it on every Slack server: call `slack_list_user_channels` with `limit: 1` and use nothing from its result. The platform lists this tool as a write tool, so a refusal ("Refused by the platform's egress gateway") proves that writes are blocked. Never call any other write tool to test the block.
 
-1. Open **Settings → Connections** and expand the connection `<connection>`. It lists the agents that use it.
-2. Next to `<agent>`, click **Tool access**.
-3. Set the group of write tools to **Block**. Then click the group to expand it and set `slack_list_user_channels`, `slack_read_list` and `slack_read_list_comments` to **Allow**: they only read, but the platform lists them as write tools.
-4. Click **Save**. It takes effect at once, without a restart.
+- **Refused on every server:** tell the owner in one sentence that the platform blocks Slack writes for this agent, and tick `guard`.
+- **It goes through on a server:** that connection lets this agent write (or still has a tool exception from an older version of this kit). Walk the owner through it in the web app, one connection at a time, with the names filled in. They need no command line:
+  1. Open **Settings → Connections** and expand the connection `<connection>`. It lists the agents that use it.
+  2. Next to `<agent>`, click **Tool access**.
+  3. Set the group of write tools to **Block**. If tools inside that group have their own **Allow**, set them back to follow the group.
+  4. Click **Save**. It takes effect at once, without a restart.
 
-Ask the owner to confirm it is done for every Slack connection, and do not continue before they have. Then check it: call `slack_list_user_channels` with `limit: 1` on every Slack server. If the platform refuses it ("Refused by the platform's egress gateway"), the write group is blocked but the three exceptions are missing: tell the owner to expand the group, set the three tools to **Allow** and save, and check again. Never call a write tool to test the block. Tick `guard` only when the check passes on every server. Give the command line only if the owner asks for it:
+  Ask the owner to confirm, then check again. Tick `guard` only when the call is refused on every server. Give the command line only if the owner asks for it:
 
-```bash
-dam connection scope <connection> --agent <agent> --write block --tool slack_list_user_channels=allow --tool slack_read_list=allow --tool slack_read_list_comments=allow
-```
+  ```bash
+  dam connection scope <connection> --agent <agent> --write block --reset-tool slack_list_user_channels --reset-tool slack_read_list --reset-tool slack_read_list_comments
+  ```
 
 In this session, call only the read tools this runbook names. Before step 8 (test search), search Slack only as step 4 says: the owner has not picked the channels to exclude yet.
 
@@ -80,13 +82,9 @@ Keep ambient mode off (`--no-ambient`): then every question starts a fresh sessi
 
 Say first: *DMs and group DMs are never searched, and neither is this channel.*
 
-Then, for every server in `## workspaces`, list the owner's private channels with `slack_list_user_channels`: restrict it to private channels if the tool offers a type filter, otherwise keep only the private ones from the result, and follow the `cursor` until the list is complete. Leave out the agent's own channel and sort by name.
+Then ask: *"Which channels should I never search? Name them or paste a message link from each (in Slack: ⋯ on a message → Copy link). "None" is fine."* As a chat form: one text field and one button. This agent cannot list the owner's channels, so suggest they think of client, HR or personal channels.
 
-Ask with one form per workspace, a multi-select: *"Which private channels in <workspace> should I never search?"*, one option per channel (label `#name`). Say that nothing selected means nothing is excluded. With more than 40 private channels in total, first ask whether to list them all or to type the names to exclude.
-
-Nothing selected on a page means nothing there is excluded. Read the full choice back as names and have it confirmed. Each chosen channel becomes one row in `## excluded_channels`. Mention that channels can be added or removed later in chat ("never search #x", "search #x again").
-
-Without chat forms: a numbered list per workspace, and the owner replies with the numbers, e.g. "1, 2", or "none".
+Resolve every entry per [`AGENTS.md`](AGENTS.md) → "Finding a channel by name". A link needs no lookup: the channel ID is the part after `/archives/`, and it belongs to every server whose `permalink_base` matches the link's domain. Read the full result back as name (or ID, for a link) → server and have it confirmed. Report what you could not find. Each channel becomes one row in `## excluded_channels` per server. Mention that channels can be added or removed later in chat ("never search #x", "search #x again").
 
 ## 7. Write `~/work/CONFIG.md`
 
@@ -144,9 +142,9 @@ Guide the owner through these steps, with this agent's name filled in for `<agen
 2. **Create the connection:**
    - Web app: Settings → Connections → **Add connection** → Apps → **Slack Account** → **New**. In Slack's login dialog, pick that workspace in the top-right corner.
    - CLI: `dam connection connect slack --name slack-<workspace>`, and pick the workspace in the login dialog.
-3. **Grant it to this agent:** in the web app under the agent's connections, or `dam connection grant <agent> --connection slack-<workspace>`. Then block its write tools for this agent: the web app steps from step 2 → Write block.
+3. **Grant it to this agent:** in the web app under the agent's connections, or `dam connection grant <agent> --connection slack-<workspace>`. A new grant starts read-only; the write block check after the restart confirms it.
 4. **Restart the agent:** in the web app, or `dam agent restart <agent>`.
 
 If Slack's login dialog does not offer the workspace, the DAM Slack app is not installed there; only that workspace's admins can add it.
 
-After the restart, the new server's Slack tools are there. Run step 4 for it, run step 6 for its private channels, add the row to `## workspaces` and confirm it in one sentence. Ask whether to look up any channels there again that were not found before. Make sure the owner blocked its write tools (step on the write block above).
+After the restart, the new server's Slack tools are there. Run the write block check (step 2) and step 4 for it, ask step 6 for its channels, add the row to `## workspaces` and confirm it in one sentence. Ask whether to look up any channels there again that were not found before. 
