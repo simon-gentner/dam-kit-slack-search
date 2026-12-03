@@ -3,6 +3,12 @@
 All notable changes to this kit. The version in `VERSION` is the one installed on an agent.
 `dam kit changes <agent>` shows what an update brings; `dam kit update <agent>` takes it.
 
+## 0.5.1 (2026-12-03)
+
+- `slack_list_user_channels` is allowed again as the one tool exception, so onboarding offers the owner's private channels as a list to pick the exclusions from. Naming a channel or pasting a message link still works, and a link is the last fallback when a channel is not found.
+- The write block check now uses `slack_read_list`, which the gateway refuses when writes are blocked, and checks the exception separately with `slack_list_user_channels`.
+- **On update:** run the two checks from ONBOARDING.md ("Write block") on every Slack server. If the exception is missing, walk the owner through setting `slack_list_user_channels` to **Allow** in the web app.
+
 ## 0.5.0 (2026-12-03)
 
 - No more tool exceptions on the Slack connection. The three tools the platform lists as writes but that only read (`slack_list_user_channels`, `slack_read_list`, `slack_read_list_comments`) stay blocked with the other writes. Slack Lists were never used, and channels the search does not find are now looked up through a message link the owner pastes.

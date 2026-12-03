@@ -69,11 +69,11 @@ The agent reads Slack through a **Slack Account** connection. It acts with your 
 
 The harness must be **Claude Code** (the kit allows nothing else).
 
-Slack writes stay blocked by the platform: a new Slack grant starts read-only, so there is nothing to set. The onboarding checks it for every Slack connection and, only if one still allows writes, walks you through it in the web app: **Settings → Connections**, expand the Slack connection, **Tool access** next to `slack-search`, set the group of write tools to **Block** with no exceptions, **Save**.
+Slack writes stay blocked by the platform: a new Slack grant starts read-only. The agent needs one exception per Slack connection, which the onboarding checks and walks you through in the web app: **Settings → Connections**, expand the Slack connection, **Tool access** next to `slack-search`, set the group of write tools to **Block**, expand it and set `slack_list_user_channels` to **Allow** (it only lists your channels, but the platform lists it as a write tool), **Save**.
 
-Or on the command line: `dam connection scope slack-account --agent slack-search --write block`
+Or on the command line: `dam connection scope slack-account --agent slack-search --write block --tool slack_list_user_channels=allow`
 
-**Keep the access per agent.** `dam connection scope <connection> --mode …` sets the access of the whole connection and resets the access of every agent that holds it. Change a single agent with `--agent <agent>` instead.
+**Keep the access per agent.** `dam connection scope <connection> --mode …` sets the access of the whole connection and resets the access of every agent that holds it, including the exception. Change a single agent with `--agent <agent>` instead.
 
 ### 4. Bind the channel
 
