@@ -6,9 +6,9 @@ Skip if `~/.slack-search-onboarded` exists. Then only [`AGENTS.md`](AGENTS.md) a
 
 Talk to the owner in the language they write in.
 
-**Ask through the harness.** Every question with fixed answers (yes/no, a choice, a pick from a list) goes through the harness's question tool, `AskUserQuestion` on Claude Code: the web chat shows it as clickable options, with "Other" for free text. Put your suggestion first and mark it "(Recommended)". The tool takes up to 4 questions per call and 2–4 options per question; for longer lists, see the paging rule where a step needs it. Ask open questions (names, topics, URLs) as plain text. If the tool is unavailable or fails (e.g. in a Slack thread), ask the same thing as plain text with a numbered list.
+**How to ask.** When this conversation announces chat forms, ask every question with fixed answers (yes/no, a choice, a pick from a list) as a chat form: take the format from the `platform-chat-forms` skill, never write it from memory, and run `check_chat_form` before you send the reply. Put the questions of one step into one form and your recommendation first. Open questions (names, topics, URLs) are text fields or plain text. Without chat forms (e.g. in a Slack thread), ask in plain text with a numbered list.
 
-**Names in commands.** In every `dam` command you give the owner, `<agent>` is this agent's name from `$PLATFORM_AGENT_NAME` (never the kit id, which may be another agent of the owner's), and `<connection>` is the Slack server's name from `~/.mcp.json`, which is the connection's name.
+**Names.** In every web app step and command you give the owner, `<agent>` is this agent's name from `$PLATFORM_AGENT_NAME` (never the kit id, which may be another agent of the owner's), and `<connection>` is the Slack server's name from `~/.mcp.json`, which is the connection's name.
 
 **Checklist first:** call `set_onboarding_checklist` with these steps and tick each one with `complete_onboarding_step`:
 
@@ -30,19 +30,24 @@ Say this **before any question**, in plain words:
 
 List this agent's Slack servers: every MCP server whose tools start with `slack_` (e.g. `slack-account`); `~/.mcp.json` lists them, each with a URL on `mcp.slack.com`. If the list is empty, no Slack connection is granted. This agent cannot work without one: walk the owner through **Add a workspace** (below) and stop here until it is done.
 
-**Are all workspaces connected?** Each Slack connection covers exactly **one** workspace. A channel in a workspace without its own connection is invisible to this agent, and searching for it ends in "not found". So, when the list is not empty, name the connected servers and ask with `AskUserQuestion`: *"Are all Slack workspaces you want me to cover connected?"*
+**Are all workspaces connected?** Each Slack connection covers exactly **one** workspace. A channel in a workspace without its own connection is invisible to this agent, and searching for it ends in "not found". So, when the list is not empty, name the connected servers and ask: *"Are all Slack workspaces you want me to cover connected?"*
 
 - **"Yes, that's all" (Recommended):** continue.
 - **"I need to add one":** walk through **Add a workspace** (below). A new connection reaches the agent only after a restart, so stop onboarding here and tell the owner: *after the restart, come back to this chat and write "continue".* Then start again at step 2; every step is safe to repeat.
 - **"I'm not sure":** explain how to tell: in Slack, the workspace switcher shows every workspace they are in, and a message link of a channel shows its workspace in the domain (`https://<workspace>.slack.com/archives/…`). A channel that later cannot be found is the typical sign of a missing connection.
 
-**Write block.** The platform blocks Slack writes, not this agent: the owner sets it in this agent's tool access for each Slack connection, and the credential gateway then refuses every write call on every harness, including tools Slack adds later. Give the owner this command for each Slack server, with this agent's name and the server's connection name filled in:
+**Write block.** The platform blocks Slack writes, not this agent: the owner sets it once per Slack connection in the web app, and the credential gateway then refuses every write call on every harness, including tools Slack adds later. Walk the owner through it in the web app, one Slack connection at a time, with the names filled in. They need no command line:
+
+1. Open **Settings → Connections** and expand the connection `<connection>`. It lists the agents that use it.
+2. Next to `<agent>`, click **Tool access**.
+3. Set the group of write tools to **Block**. Then open that group and set `slack_list_user_channels`, `slack_read_list` and `slack_read_list_comments` to **Allow**: they only read, but the platform lists them as write tools.
+4. Click **Save**. It takes effect at once, without a restart.
+
+Ask the owner to confirm it is done for every Slack connection, and do not continue before they have. Give the command line only if the owner asks for it:
 
 ```bash
 dam connection scope <connection> --agent <agent> --write block --tool slack_list_user_channels=allow --tool slack_read_list=allow --tool slack_read_list_comments=allow
 ```
-
-In the web app, the same is under the agent's connections → the Slack connection → tool access: write tools **Block**, and `slack_list_user_channels`, `slack_read_list` and `slack_read_list_comments` **Allow** (the platform lists these three reads as write tools). It takes effect at once, without a restart, and `dam connection scope <connection> --agent <agent>` shows the result. Ask the owner to confirm it is set for every Slack server, and do not continue before they have.
 
 In this session, call only the read tools this runbook names.
 
@@ -77,15 +82,11 @@ Say first: *DMs and group DMs are never searched, and neither is this channel.*
 
 Then, for every server in `## workspaces`, list the owner's private channels with `slack_list_user_channels`: restrict it to private channels if the tool offers a type filter, otherwise keep only the private ones from the result, and follow the `cursor` until the list is complete. Leave out the agent's own channel and sort by name.
 
-Ask with `AskUserQuestion`, **multi-select**, one question per workspace: *"Which private channels in <workspace> should I never search?"*, each channel one option (label `#name`). Paging, because a question holds at most 4 options:
+Ask with one form per workspace, a multi-select: *"Which private channels in <workspace> should I never search?"*, one option per channel (label `#name`). Say that nothing selected means nothing is excluded. With more than 40 private channels in total, first ask whether to list them all or to type the names to exclude.
 
-- Up to 4 channels: one question with all of them. A question needs at least 2 options, so a single channel gets a second option "None".
-- More: split the workspace's list into pages of 4 (`<workspace> 1/3`, `2/3`, …), one question per page, up to 4 pages per call, then the next call. Before the first call, say how many channels and pages there are, and that "Other" accepts channel names typed in directly.
-- More than 40 private channels in total: instead of paging through everything, ask first (single choice) whether to page through all, or to type the names to exclude.
+Nothing selected on a page means nothing there is excluded. Read the full choice back as names and have it confirmed. Each chosen channel becomes one row in `## excluded_channels`. Mention that channels can be added or removed later in chat ("never search #x", "search #x again").
 
-Nothing selected on a page means nothing there is excluded. Read the full choice back as names and have it confirmed with one yes/no question. Each chosen channel becomes one row in `## excluded_channels`. Mention that channels can be added or removed later in chat ("never search #x", "search #x again").
-
-Fallback without the tool: a numbered list per workspace, and the owner replies with the numbers, e.g. "1, 2", or "none".
+Without chat forms: a numbered list per workspace, and the owner replies with the numbers, e.g. "1, 2", or "none".
 
 ## 7. Write `~/work/CONFIG.md`
 
@@ -143,7 +144,7 @@ Guide the owner through these steps, with this agent's name filled in for `<agen
 2. **Create the connection:**
    - Web app: Settings → Connections → **Add connection** → Apps → **Slack Account** → **New**. In Slack's login dialog, pick that workspace in the top-right corner.
    - CLI: `dam connection connect slack --name slack-<workspace>`, and pick the workspace in the login dialog.
-3. **Grant it to this agent:** in the web app under the agent's connections, or `dam connection grant <agent> --connection slack-<workspace>`. Then block its write tools for this agent: the command or web app path from step 2 → Write block.
+3. **Grant it to this agent:** in the web app under the agent's connections, or `dam connection grant <agent> --connection slack-<workspace>`. Then block its write tools for this agent: the web app steps from step 2 → Write block.
 4. **Restart the agent:** in the web app, or `dam agent restart <agent>`.
 
 If Slack's login dialog does not offer the workspace, the DAM Slack app is not installed there; only that workspace's admins can add it.
