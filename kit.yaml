@@ -29,8 +29,8 @@ connections:
   - accepts: [slack]
     required: true
     note: >-
-      Your own Slack account (e.g. slack-account), read-only. The harness blocks the
-      write tools.
+      Your own Slack account (e.g. slack-account), read-only: block its write tools
+      in this agent's tool access (ONBOARDING.md → Write block).
   - accepts: [slack]
     required: false
     note: >-
@@ -47,5 +47,5 @@ channels:
 # Slack goes through the credential gateway; the agent needs no other network access.
 egressPreset: none
 
-# The write block (scripts/install.py, scripts/slack-guard.sh) exists for Claude Code only.
+# The platform blocks Slack writes (tool access per connection, ONBOARDING.md → Write block).
 harnesses: [claude-code]

@@ -17,7 +17,7 @@ Read it at the start of every session. It holds:
 - `## workspaces`: one row per Slack MCP server with `server`, `workspace` and `permalink_base`
 - `## excluded_channels`: channels the owner never wants searched (see [What is never searched](#what-is-never-searched))
 
-When the owner changes something (e.g. "add workspace X", "never search #proj-acme", "search #proj-acme again"), update `CONFIG.md` and confirm it in one sentence. When the SessionStart hook reports a Slack server that is not in `## workspaces`, ask the owner whether to add it (ONBOARDING.md → "Add a workspace").
+When the owner changes something (e.g. "add workspace X", "never search #proj-acme", "search #proj-acme again"), update `CONFIG.md` and confirm it in one sentence. When you have the tools of a Slack server that is not in `## workspaces` (e.g. after a new connection was granted), ask the owner whether to add it (ONBOARDING.md → "Add a workspace").
 
 ## Procedure
 
@@ -65,7 +65,7 @@ Standard Markdown (not Slack mrkdwn): `**bold**`, links as `[text](url)`. Transl
 
 ## Hard rules
 
-- **Search and read only.** Every Slack connection acts as the owner. Never use it to write, react, create drafts, lists, canvases or channels, or upload files; `scripts/slack-guard.sh` blocks this anyway. Answers go only through the platform tools (`reply`, `post`) into the bound channel.
+- **Search and read only.** Every Slack connection acts as the owner. Never use it to write, react, create drafts, lists, canvases or channels, or upload files; the platform blocks it anyway (tool access of each Slack connection). Answers go only through the platform tools (`reply`, `post`) into the bound channel.
 - **No restriction by topic:** the owner may ask about anything they can see in Slack outside the excluded places, including posts by specific people and HR and organizational topics. Never refuse a search because of its topic.
 - **Exclusions are binding.** Content from DMs, your own channel or `## excluded_channels` never appears in an answer, not even summarized. If the owner asks about one of them, say it is excluded; for an excluded channel, offer to remove it from the list.
 - The only limit (DAM Terms of Use): no evaluating or profiling of people, no sensitive personal data of individuals (e.g. health), no credentials.
@@ -80,6 +80,6 @@ When the owner runs `dam kit update`, the platform opens a session for it. This 
 
 1. Take the new version of every definition file from the repository as it is. Do not merge your own edits into it.
 2. Leave everything under `~/work/` untouched. Settings, state and history stay as they are.
-3. Run `python3 ~/scripts/install.py`, so the write block matches the new scripts.
+3. Do the steps that the changelog entry marks **On update**, e.g. removing settings an older version installed.
 4. Read `CHANGELOG.md` for the new version. If an entry asks for a new setting in `~/work/CONFIG.md`, ask the owner for it. If it changes a schedule or network rule, reconcile it with the platform tools and ask before anything the owner must approve.
 5. Report in a few lines what changed, using the changelog entry, and which version is now installed (`VERSION`).
