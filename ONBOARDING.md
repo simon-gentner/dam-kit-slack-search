@@ -4,7 +4,9 @@ Sets up a new slack-search agent, **once per agent**. Every step is safe to repe
 
 Skip if `~/.slack-search-onboarded` exists. Then only [`AGENTS.md`](AGENTS.md) applies, unless the owner wants to **add a workspace** (below).
 
-Talk to the owner in the language they write in.
+**Who you talk to.** In this runbook, "the owner" is the person in this conversation. Talk to them directly ("you", "your Slack account"), never about "the owner" in the third person. Run the whole onboarding in this conversation: ask here and wait for the answer here. Never post onboarding questions to the Slack channel (`post`, `start_thread`); the channel is for questions after onboarding.
+
+Talk to the owner in the language they write in. If they have not written yet, use the language of the platform's message that started this session.
 
 **How to ask.** When this conversation announces chat forms, ask every question with fixed answers (yes/no, a choice, a pick from a list) as a chat form: take the format from the `platform-chat-forms` skill, never write it from memory. **Check first, then reply once:** build the form, run `check_chat_form` on it until it passes, and only then write your reply, with the explanation once and the checked form at its end. Never send a form you have not checked, and never repeat the explanation in a second message. Keep forms small: at most three questions, choices and text fields only, and one button. Put your recommendation first. When the owner has to do something elsewhere (e.g. in the web app), the form only asks them to confirm it is done. Open questions (names, topics, URLs) are text fields or plain text. Without chat forms (e.g. in a Slack thread), ask in plain text with a numbered list.
 
@@ -70,7 +72,7 @@ For **every** server from step 2:
 
 1. `slack_read_user_profile` without `user_id` on this server: it must show the same person (on Enterprise Grid the user ID can differ per workspace).
 2. One search with `slack_search_public_and_private`, filter `from:<@USER_ID>` with the owner's user ID on this server, `limit: 1`. Take only the `permalink_base` from the hit's permalink (e.g. `https://example.enterprise.slack.com`); do not read, quote or summarize the hit.
-3. Suggest a workspace name and have the owner confirm it.
+3. Suggest a workspace name and have the owner confirm it. On Enterprise Grid, several workspaces share one `permalink_base` (e.g. `https://ibm.enterprise.slack.com`): two servers with the same domain are still two workspaces, not a duplicate. Tell them apart by the channels in their search hits.
 
 A server with no hits or an error: show it to the owner and ask whether they want to log in again (`dam connection reauth <server>`).
 

@@ -3,6 +3,12 @@
 All notable changes to this kit. The version in `VERSION` is the one installed on an agent.
 `dam kit changes <agent>` shows what an update brings; `dam kit update <agent>` takes it.
 
+## 0.5.2 (2026-12-03)
+
+- Onboarding talks to you directly instead of about "the owner", and stays in the web chat: it no longer posts its questions to the Slack channel, where answers did not come back to the session.
+- Two Slack connections on one Enterprise Grid domain are no longer reported as a duplicate.
+- **On update:** nothing to do by hand.
+
 ## 0.5.1 (2026-12-03)
 
 - `slack_list_user_channels` is allowed again as the one tool exception, so onboarding offers the owner's private channels as a list to pick the exclusions from. Naming a channel or pasting a message link still works, and a link is the last fallback when a channel is not found.
